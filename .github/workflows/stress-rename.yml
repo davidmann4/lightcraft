@@ -5,7 +5,107 @@ on:
 permissions:
   contents: read
 jobs:
-  stress:
+  stress1:
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    with:
+      os: '["windows-latest"]'
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      tools: ""
+      timeout-minutes: 120
+      gate-timeout-minutes: 110
+      windows-command: |
+        cargo test -p lightcraft-ui-egui --lib --no-run
+        for h in 1 2 3 4; do (while :; do :; done) & done
+        fails=0
+        for i in $(seq 1 200); do
+          if ! cargo test -q -p lightcraft-ui-egui --lib rename_preview_flow_tests > out.txt 2>&1; then
+            fails=$((fails+1)); echo "run $i FAILED"; grep -E "panicked|moved away|did not settle" out.txt | cut -c1-400
+          fi
+        done
+        echo "STRESS RESULT: $fails of 200 runs failed"
+        test "$fails" -eq 0
+  stress2:
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    with:
+      os: '["windows-latest"]'
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      tools: ""
+      timeout-minutes: 120
+      gate-timeout-minutes: 110
+      windows-command: |
+        cargo test -p lightcraft-ui-egui --lib --no-run
+        for h in 1 2 3 4; do (while :; do :; done) & done
+        fails=0
+        for i in $(seq 1 200); do
+          if ! cargo test -q -p lightcraft-ui-egui --lib rename_preview_flow_tests > out.txt 2>&1; then
+            fails=$((fails+1)); echo "run $i FAILED"; grep -E "panicked|moved away|did not settle" out.txt | cut -c1-400
+          fi
+        done
+        echo "STRESS RESULT: $fails of 200 runs failed"
+        test "$fails" -eq 0
+  stress3:
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    with:
+      os: '["windows-latest"]'
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      tools: ""
+      timeout-minutes: 120
+      gate-timeout-minutes: 110
+      windows-command: |
+        cargo test -p lightcraft-ui-egui --lib --no-run
+        for h in 1 2 3 4; do (while :; do :; done) & done
+        fails=0
+        for i in $(seq 1 200); do
+          if ! cargo test -q -p lightcraft-ui-egui --lib rename_preview_flow_tests > out.txt 2>&1; then
+            fails=$((fails+1)); echo "run $i FAILED"; grep -E "panicked|moved away|did not settle" out.txt | cut -c1-400
+          fi
+        done
+        echo "STRESS RESULT: $fails of 200 runs failed"
+        test "$fails" -eq 0
+  stress4:
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    with:
+      os: '["windows-latest"]'
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      tools: ""
+      timeout-minutes: 120
+      gate-timeout-minutes: 110
+      windows-command: |
+        cargo test -p lightcraft-ui-egui --lib --no-run
+        for h in 1 2 3 4; do (while :; do :; done) & done
+        fails=0
+        for i in $(seq 1 200); do
+          if ! cargo test -q -p lightcraft-ui-egui --lib rename_preview_flow_tests > out.txt 2>&1; then
+            fails=$((fails+1)); echo "run $i FAILED"; grep -E "panicked|moved away|did not settle" out.txt | cut -c1-400
+          fi
+        done
+        echo "STRESS RESULT: $fails of 200 runs failed"
+        test "$fails" -eq 0
+  stress5:
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    with:
+      os: '["windows-latest"]'
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      tools: ""
+      timeout-minutes: 120
+      gate-timeout-minutes: 110
+      windows-command: |
+        cargo test -p lightcraft-ui-egui --lib --no-run
+        for h in 1 2 3 4; do (while :; do :; done) & done
+        fails=0
+        for i in $(seq 1 200); do
+          if ! cargo test -q -p lightcraft-ui-egui --lib rename_preview_flow_tests > out.txt 2>&1; then
+            fails=$((fails+1)); echo "run $i FAILED"; grep -E "panicked|moved away|did not settle" out.txt | cut -c1-400
+          fi
+        done
+        echo "STRESS RESULT: $fails of 200 runs failed"
+        test "$fails" -eq 0
+  stress6:
     uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
     with:
       os: '["windows-latest"]'
