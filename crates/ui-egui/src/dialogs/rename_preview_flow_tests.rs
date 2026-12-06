@@ -109,6 +109,22 @@ impl Review {
     }
     fn frame(&mut self, events: Vec<Event>) {
         self.safety();
+        if let Some(k) = std::env::var("SCRATCH_PUBLISH_AT").ok().and_then(|v| v.parse::<u32>().ok())
+            && self.tick + 1 >= k
+        {
+            let deadline = Instant::now() + Duration::from_secs(2);
+            loop {
+                let mut deferred = super::SCRATCH_DEFER.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+                if !deferred.is_empty() || self.tick + 1 > k || Instant::now() > deadline {
+                    for (out, plans) in deferred.drain(..) {
+                        *out.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(plans);
+                    }
+                    break;
+                }
+                drop(deferred);
+                std::thread::yield_now();
+            }
+        }
         crate::widgets::take_registries(&self.ctx);
         self.tick += 1;
         let raw = HeadlessView::raw_input(egui::vec2(1600.0, 1200.0), 1.0, f64::from(self.tick) / 60.0, events);

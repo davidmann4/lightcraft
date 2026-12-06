@@ -130,6 +130,10 @@ pub(crate) fn rename_preview(
     let exists = app.session.media.availability.probe();
     let work = move || {
         let plans = lightcraft_engine::rename::plan_rename_photos(&first, &template, start, &|f| exists(f));
+        if std::env::var_os("SCRATCH_PUBLISH_AT").is_some() {
+            SCRATCH_DEFER.lock().unwrap_or_else(std::sync::PoisonError::into_inner).push((out, plans));
+            return;
+        }
         *out.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(plans);
         repaint.request_repaint();
     };
@@ -190,6 +194,9 @@ pub(super) fn person_rename_plan(cat: &lightcraft_catalog::Catalog, from: &str, 
     // a case-only change is the same person, not a merge
     PersonRenamePlan { faces, needs_merge: needs_merge && from_key != to_key, block }
 }
+
+type ScratchRows = std::sync::Arc<std::sync::Mutex<Option<Vec<lightcraft_engine::rename::RenamePlan>>>>;
+pub(crate) static SCRATCH_DEFER: std::sync::Mutex<Vec<(ScratchRows, Vec<lightcraft_engine::rename::RenamePlan>)>> = std::sync::Mutex::new(Vec::new());
 
 /// The body of the Rename dialog.
 pub(super) fn rename_body(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, dlg: &mut Dialog) {
