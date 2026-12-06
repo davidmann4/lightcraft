@@ -1,0 +1,26 @@
+name: Stress (Rename preview tests, scratch)
+on:
+  push:
+    branches: ['stress/**']
+permissions:
+  contents: read
+jobs:
+  stress:
+    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
+    with:
+      os: '["windows-latest"]'
+      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+      targets: ""
+      tools: ""
+      timeout-minutes: 120
+      gate-timeout-minutes: 110
+      windows-command: |
+        cargo test -p lightcraft-ui-egui --lib --no-run
+        fails=0
+        for i in $(seq 1 300); do
+          if ! cargo test -q -p lightcraft-ui-egui --lib rename_preview_flow_tests > out.txt 2>&1; then
+            fails=$((fails+1)); echo "run $i FAILED"; grep -E "panicked|moved away|did not settle" out.txt | cut -c1-400
+          fi
+        done
+        echo "STRESS RESULT: $fails of 300 runs failed"
+        test "$fails" -eq 0
